@@ -1,2 +1,3 @@
 - [ ] draw out my block designs 
 - [ ] draft out my justification for all my block designs 
+- [ ] add docker for environment 
