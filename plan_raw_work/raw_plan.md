@@ -13,7 +13,7 @@ Splitting:
 
 ## Order of operations 
 init - heap fixed size, superblock pattern done on all, something about checking the superblock pattern using the sample and vote method, and then store a truth in a couple copies for use later (rewriting freeed), first is one big free block.
-alloc - looks through, scanning for headers using magic and/or footers for potential starts of free spaces, splitting with the 40 bytes in mind, remeber header size + payload + footer needed 
+alloc - looks through, scanning for headers using magic and/or footers for potential starts of free spaces, splitting with the 40 bytes in mind, remeber header size + payload + footer needed, first fit algorithm, 
 read - checks a magic, then checks its checksums header then payload check sum, and footer check sum, then actually digests the payload, bounds check need to happen here
 write - checks a magic, then its check sum, then ammends payload, then redoes checksums, bounds check need to happen  
 free - finds and checks magic, then its check sums, knwos the size and can call a write with the superblock pattern, but change status to free, coalescing for neigbours to reduce fragging 
@@ -60,3 +60,12 @@ Quarantine method has to make a header with status quarantine to take out of the
 | QUARANTINED | freed but NOT placed back in the allocation pool      |
 
 status is source of truth, magic is for hex dump clarity - system designed happiness
+
+## struct layouts
+header = 20 bytes (magic, size+status, req_size, payload_cs, header_cs) 4 bytes each
+footer = 12 bytes (magicm size+status, footer_cs) 4 bytes each 
+superblock = 19 bytes or 20 ( magic, pattern1, pattern2, pattern3)4, 5,5,5 and either free bytes or 1 bytes for padding 
+quarantine_header = 12 bytes (magic, size+status, header_cs)
+
+## check sum algorithm 
+XOR
