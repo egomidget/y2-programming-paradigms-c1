@@ -98,3 +98,9 @@ static int payload_is_valid(const block_header_t *header, const void *payload)
     uint32_t expected = checksum_bytes(payload, header->requested_size);
     return expected == header->payload_checksum;
 }
+
+// superblock helpers
+static int is_superblock(const block_superblock_t *sb)
+{
+    return sb->magic == MAGIC_SUPERBLOCK;
+}
