@@ -41,6 +41,7 @@ static inline enum block_status unpack_status(uint32_t size_status)
     return (enum block_status)(size_status >> STATUS_SHIFT);
 }
 
+// static structures of block chunksx
 typedef struct { 
     uint32_t magic;
     uint8_t  pattern1[5];
@@ -68,3 +69,6 @@ typedef struct {
     uint32_t header_checksum;
 } block_quarantine_header_t;
 
+// allocator state
+static uint8_t *heap_base = NULL;
+static size_t   heap_size = 0;
