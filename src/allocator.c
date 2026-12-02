@@ -19,6 +19,14 @@ enum block_status {
     BLOCK_QUARANTINED
 };
 
+
+typedef struct { 
+    uint32_t magic;
+    uint8_t  pattern1[5];
+    uint8_t  pattern2[5];
+    uint8_t  pattern3[5];
+} block_superblock_t;
+
 typedef struct {
     uint32_t magic;
     uint32_t size_status;
@@ -32,3 +40,10 @@ typedef struct {
     uint32_t size_status;
     uint32_t footer_checksum;
 } block_footer_t;
+
+typedef struct {
+    uint32_t magic;
+    uint32_t size_status;
+    uint32_t header_checksum;
+} block_quarantine_header_t;
+
