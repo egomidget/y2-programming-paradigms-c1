@@ -114,6 +114,25 @@ enum block_fault_outcome {
     BLOCK_FAULT_BOTH_INVALID, // header bad, footer bad
     BLOCK_FAULT_BAD_PAYLOAD // header good, footer good, size match, payload bad
 };
+static void make_quarantine(void *from, void *to)
+{
+    (void)from;
+    (void)to;
+    // TODO
+    // write a quarantine header
+    // write a footer with status quarantine
+    // paint the middle with superblock pattern??
+}
+
+static void mark_damaged(block_header_t *header)
+{
+    (void)header;
+    // TODO
+    // status = damaged 
+    // in header and footer
+    // when freed it gets quarantines
+}
+
 static void handle_block_fault(block_header_t *header, block_footer_t *footer, void *payload)
 {
     switch (classify_block(header, footer, payload)) {
