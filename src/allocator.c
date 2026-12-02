@@ -104,3 +104,13 @@ static int is_superblock(const block_superblock_t *sb)
 {
     return sb->magic == MAGIC_SUPERBLOCK;
 }
+
+// fault config and helpers 
+enum block_fault_outcome {
+    BLOCK_FAULT_TRUSTED, // header good, footer good, sizes same
+    BLOCK_FAULT_FOOTER_DAMAGED, // header good, footer bad, error correction
+    BLOCK_FAULT_UNRECOVERABLE, // header bad, footer good
+    BLOCK_FAULT_SIZE_MISMATCH, // header good, footer good, but size different
+    BLOCK_FAULT_BOTH_INVALID, // header bad, footer bad
+    BLOCK_FAULT_BAD_PAYLOAD // header good, footer good, size match, payload bad
+};
