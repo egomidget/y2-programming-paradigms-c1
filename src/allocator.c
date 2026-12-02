@@ -72,3 +72,28 @@ typedef struct {
 // allocator state
 static uint8_t *heap_base = NULL;
 static size_t   heap_size = 0;
+static int header_is_valid(const block_header_t *header)
+{
+    if (header->magic != MAGIC_HEADER) {
+        return 0;
+    }
+    size_t checked_len = offsetof(block_header_t, header_checksum);
+    uint32_t expected = checksum_bytes(header, checked_len);
+    return expected == header->header_checksum;
+}
+
+static int footer_is_valid(const block_footer_t *footer)
+{
+    if (footer->magic != MAGIC_FOOTER) {
+        return 0;
+    }
+    size_t checked_len = offsetof(block_footer_t, footer_checksum);
+    uint32_t expected = checksum_bytes(footer, checked_len);
+    return expected == footer->footer_checksum;
+}
+
+static int payload_is_valid(const block_header_t *header, const void *payload)
+{
+    uint32_t expected = checksum_bytes(payload, header->requested_size);
+    return expected == header->payload_checksum;
+}
