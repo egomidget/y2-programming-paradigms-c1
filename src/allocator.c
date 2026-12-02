@@ -18,3 +18,17 @@ enum block_status {
     BLOCK_DAMAGED,
     BLOCK_QUARANTINED
 };
+
+typedef struct {
+    uint32_t magic;
+    uint32_t size_status;
+    uint32_t requested_size;
+    uint32_t payload_checksum;
+    uint32_t header_checksum;
+} block_header_t;
+
+typedef struct {
+    uint32_t magic;
+    uint32_t size_status;
+    uint32_t footer_checksum;
+} block_footer_t;
