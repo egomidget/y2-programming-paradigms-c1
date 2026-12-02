@@ -72,6 +72,7 @@ typedef struct {
 // allocator state
 static uint8_t *heap_base = NULL;
 static size_t   heap_size = 0;
+// checksum validation 
 static int header_is_valid(const block_header_t *header)
 {
     if (header->magic != MAGIC_HEADER) {
