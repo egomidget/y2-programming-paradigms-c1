@@ -11,3 +11,10 @@
 #define MAGIC_HEADER     0xC0FFEE00u
 #define MAGIC_FOOTER     0xDECAF000u
 #define MAGIC_QUARANTINE 0xBAAAAAADu
+
+enum block_status {
+    BLOCK_USED,
+    BLOCK_FREE,
+    BLOCK_DAMAGED,
+    BLOCK_QUARANTINED
+};
