@@ -12,6 +12,11 @@
 #define MAGIC_FOOTER     0xDECAF000u
 #define MAGIC_QUARANTINE 0xBAAAAAADu
 
+// status configs
+#define STATUS_BITS  2u
+#define STATUS_SHIFT (32u - STATUS_BITS)
+#define SIZE_MASK    ((1u << STATUS_SHIFT) - 1u)
+
 enum block_status {
     BLOCK_USED,
     BLOCK_FREE,
@@ -19,6 +24,22 @@ enum block_status {
     BLOCK_QUARANTINED
 };
 
+static inline uint32_t pack_size_status(uint32_t size, enum block_status status)
+{
+    uint32_t status_in_top_bits = (uint32_t)status << STATUS_SHIFT;
+    uint32_t size_in_bottom_bits = size & SIZE_MASK;
+    return status_in_top_bits | size_in_bottom_bits;
+}
+
+static inline uint32_t unpack_size(uint32_t size_status)
+{
+    return size_status & SIZE_MASK;
+}
+
+static inline enum block_status unpack_status(uint32_t size_status)
+{
+    return (enum block_status)(size_status >> STATUS_SHIFT);
+}
 
 typedef struct { 
     uint32_t magic;
