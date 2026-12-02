@@ -67,5 +67,34 @@ footer = 12 bytes (magicm size+status, footer_cs) 4 bytes each
 superblock = 19 bytes or 20 ( magic, pattern1, pattern2, pattern3)4, 5,5,5 and either free bytes or 1 bytes for padding 
 quarantine_header = 12 bytes (magic, size+status, header_cs)
 
+### how to merge status and size 
+bit:    31 30 | 29 28 27 ......................... 1  0
+        [status][................ size ................]
+         2 bits          30 bits
+
+
+oncrete worked example — packing size=100, status=FREE(1):
+
+size = 100        = 00000000 00000000 00000000 01100100   (32 bits, but only bottom 30 matter)
+status = 1 (FREE) = 01   (just 2 bits)
+
+status shifted left 30 places (status << 30):
+  01 00000000 00000000 00000000 00000000
+
+size, unchanged (it's already small, uses none of the top 2 bits):
+  00 00000000 00000000 00000000 01100100
+
+OR the two together (merge, since they don't overlap):
+  01 00000000 00000000 00000000 01100100   <- this is the packed uint32_t
+
+Unpacking size back out — mask off the top 2 bits, keep the bottom 30:
+packed  = 01 00000000 00000000 00000000 01100100
+mask    = 00 11111111 11111111 11111111 11111111   (SIZE_MASK — 30 ones)
+AND  -->   00 00000000 00000000 00000000 01100100  = 100   ✓
+
+Unpacking status back out — shift right 30, so the top 2 bits fall into positions 0-1 and everything else drops off the bottom:
+packed       = 01 00000000 00000000 00000000 01100100
+>> 30 -->                                           01  = 1 = FREE
+
 ## check sum algorithm 
 XOR
