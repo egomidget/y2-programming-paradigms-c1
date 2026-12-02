@@ -114,6 +114,34 @@ enum block_fault_outcome {
     BLOCK_FAULT_BOTH_INVALID, // header bad, footer bad
     BLOCK_FAULT_BAD_PAYLOAD // header good, footer good, size match, payload bad
 };
+
+static enum block_fault_outcome classify_block(const block_header_t *header,
+                                                const block_footer_t *footer,
+                                                const void *payload)
+{
+    int header_ok = header_is_valid(header);
+    int footer_ok = footer_is_valid(footer);
+
+    if (header_ok && footer_ok) {
+        uint32_t header_size = unpack_size(header->size_status);
+        uint32_t footer_size = unpack_size(footer->size_status);
+        if (header_size != footer_size) {
+            return BLOCK_FAULT_SIZE_MISMATCH;
+        }
+        if (!payload_is_valid(header, payload)) {
+            return BLOCK_FAULT_BAD_PAYLOAD;
+        }
+        return BLOCK_FAULT_TRUSTED;
+    }
+    if (header_ok && !footer_ok) {
+        return BLOCK_FAULT_FOOTER_DAMAGED;
+    }
+    if (!header_ok && footer_ok) {
+        return BLOCK_FAULT_UNRECOVERABLE;
+    }
+    return BLOCK_FAULT_BOTH_INVALID;
+}
+
 static void make_quarantine(void *from, void *to)
 {
     (void)from;
@@ -157,6 +185,12 @@ static void handle_block_fault(block_header_t *header, block_footer_t *footer, v
             make_quarantine(header, next_valid);
             break;
         }
+
+        case BLOCK_FAULT_BAD_PAYLOAD:
+            // we already know where next block starts and ends from footer
+            mark_damaged(header);
+            break;
+    }
 }
 
 
