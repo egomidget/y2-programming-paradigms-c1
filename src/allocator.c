@@ -73,6 +73,12 @@ typedef struct {
 static uint8_t *heap_base = NULL;
 static size_t   heap_size = 0;
 // checksum validation 
+// writing 
+static void write_block(block_header_t *header, uint32_t block_size,
+                         enum block_status status, uint32_t requested_size)
+{
+}
+
 static int header_is_valid(const block_header_t *header)
 {
     if (header->magic != MAGIC_HEADER) {
@@ -194,4 +200,21 @@ static void handle_block_fault(block_header_t *header, block_footer_t *footer, v
 }
 
 
+// main 
+int mm_init(uint8_t *heap, size_t requested_heap_size)
+{
+    // with some place to store the heap 
+    // base = to root
+    // heap is sized asked to be 
+    // make a big free block in the heap.
+    heap_base = heap;
+    heap_size = requested_heap_size;
+
+    // one big free block
+    block_header_t *header = header_at(heap_base);
+    write_block(header, (uint32_t)heap_size, BLOCK_FREE, 0);
+    free_list_insert(header);
+
+    return 0;
+}
 }
