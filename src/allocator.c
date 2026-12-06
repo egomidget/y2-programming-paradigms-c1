@@ -77,6 +77,23 @@ static size_t   heap_size = 0;
 static void write_block(block_header_t *header, uint32_t block_size,
                          enum block_status status, uint32_t requested_size)
 {
+    header->magic = MAGIC_HEADER;
+    header->size_status = pack_size_status(block_size, status);
+    header->requested_size = requested_size;
+
+    uint8_t *payload = (uint8_t *)header + PAYLOAD_OFFSET;
+    if (requested_size > 0) {
+        memset(payload, 0, requested_size);
+    }
+    // update payload and header cs
+    header->payload_checksum = checksum_bytes(payload, requested_size);
+    header->header_checksum = checksum_bytes(header, offsetof(block_header_t, header_checksum));
+
+    block_footer_t *footer = footer_for(header);
+    footer->magic = MAGIC_FOOTER;
+    footer->size_status = header->size_status;
+    // update footer cs
+    footer->footer_checksum = checksum_bytes(footer, offsetof(block_footer_t, footer_checksum));
 }
 
 static int header_is_valid(const block_header_t *header)
