@@ -408,7 +408,15 @@ static enum block_fault_outcome handle_block_fault(block_header_t *header,
             break;
 
         case BLOCK_FAULT_FOOTER_DAMAGED:
-            // TODO error corretion
+            // redo the footer to match the header
+            footer->magic = MAGIC_FOOTER;
+            footer->size_status = header->size_status;
+            footer->footer_checksum = checksum_bytes(footer, offsetof(block_footer_t, footer_checksum));
+
+            outcome = classify_block(header, footer, payload);
+            if (outcome == BLOCK_FAULT_BAD_PAYLOAD) {
+                mark_damaged(header);
+            }
             break;
 
         case BLOCK_FAULT_UNRECOVERABLE:
