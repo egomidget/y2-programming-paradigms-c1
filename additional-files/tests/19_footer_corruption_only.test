@@ -1,10 +1,12 @@
-# Corrupting only the footer (well past the payload) should not affect
-# the header's own validity or the neighbouring block.
+# Corrupting only the footer (just past the payload capacity) should
+# not affect the header's own validity or the neighbouring block.
+# requested_size=64 -> block_size=align_up(40+64+12,40)=120, so this
+# block's footer sits at relative offset 120-40-12=68 from the payload.
 HEAP 4096
 MALLOC 0 64
 MALLOC 1 64
 WRITE 0 0 32
 WRITE 1 0 32
-FLIP_SLOT 0 100 0x10
+FLIP_SLOT 0 68 0x10
 CHECK_SAFE 0
 CHECK 1
