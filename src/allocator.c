@@ -474,4 +474,43 @@ size_t mm_write(void *ptr, size_t offset, const void *src, size_t len)
 
     return len;
 }
+
+void mm_free(void *ptr)
+{
+    if (ptr == NULL) {
+        return;
+    }
+
+
+    block_header_t *header = header_at(payload - PAYLOAD_OFFSET);
+    block_footer_t *footer = footer_for_safe(header);
+
+    // already marked as bad
+    if (handle_block_fault(header, footer, payload) != BLOCK_FAULT_TRUSTED) {
+        return;
+    }
+
+    // colescing
+    block_header_t *merged_start = header;
+    uint32_t merged_size = unpack_size(header->size_status);
+
+    block_header_t *next = next_header_for(header);
+    if (neighbour_is_mergeable_free(next)) {
+        free_list_remove(next);
+        merged_size += unpack_size(next->size_status);
+    }
+
+    block_footer_t *prev_footer = prev_footer_for(header);
+    if (footer_is_valid(prev_footer)) {
+        block_header_t *prev = prev_header_from_footer(prev_footer);
+        if (neighbour_is_mergeable_free(prev)) {
+            free_list_remove(prev);
+            merged_start = prev;
+            merged_size += unpack_size(prev->size_status);
+        }
+    }
+
+    // pattern painting
+    write_block(merged_start, merged_size, BLOCK_FREE, 0);
+    free_list_insert(merged_start);
 }
