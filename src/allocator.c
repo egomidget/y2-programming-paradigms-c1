@@ -259,7 +259,11 @@ static int header_is_valid(const block_header_t *header)
 }
 
 static int footer_is_valid(const block_footer_t *footer)
-{
+{   
+    // a world where the footer space exists but not populated
+    if (footer == NULL) {
+        return 0;
+    }
     if (footer->magic != MAGIC_FOOTER) {
         return 0;
     }
