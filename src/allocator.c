@@ -327,11 +327,13 @@ static void make_quarantine(void *from, void *to)
 
 static void mark_damaged(block_header_t *header)
 {
-    (void)header;
-    // TODO
-    // status = damaged 
-    // in header and footer
-    // when freed it gets quarantines
+    uint32_t block_size = unpack_size(header->size_status);
+    header->size_status = pack_size_status(block_size, BLOCK_DAMAGED);
+    header->header_checksum = checksum_bytes(header, offsetof(block_header_t, header_checksum));
+
+    block_footer_t *footer = footer_for(header);
+    footer->size_status = header->size_status;
+    footer->footer_checksum = checksum_bytes(footer, offsetof(block_footer_t, footer_checksum));
 }
 
 static void handle_block_fault(block_header_t *header, block_footer_t *footer, void *payload)
