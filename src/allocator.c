@@ -256,6 +256,9 @@ static void write_block(block_header_t *header, uint32_t block_size,
     footer->size_status = header->size_status;
     // update footer cs
     footer->footer_checksum = checksum_bytes(footer, offsetof(block_footer_t, footer_checksum));
+    if (status == BLOCK_FREE) {
+        write_superblock(header);
+    }
 }
 
 // checksum validation
