@@ -176,6 +176,28 @@ static int is_superblock(const block_superblock_t *sb)
     return sb->magic == MAGIC_SUPERBLOCK;
 }
 
+static int superblock_vote_pattern(const block_superblock_t *sb, uint8_t out_pattern[5])
+{
+    int all_agreed = 1;
+
+    for (size_t i = 0; i < 5; i++) {
+        uint8_t a = sb->pattern1[i];
+        uint8_t b = sb->pattern2[i];
+        uint8_t c = sb->pattern3[i];
+
+        if (a == b || a == c) {
+            out_pattern[i] = a;
+        } else if (b == c) {
+            out_pattern[i] = b;
+        } else {
+            out_pattern[i] = a;
+            all_agreed = 0;
+        }
+    }
+
+    return all_agreed;
+}
+
 // fault config and helpers 
 enum block_fault_outcome {
     BLOCK_FAULT_TRUSTED, // header good, footer good, sizes same
