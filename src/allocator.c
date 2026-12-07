@@ -120,6 +120,15 @@ static block_header_t *next_header_for(block_header_t *header)
     return header_at(next_start);
 }
 
+// is neighbour free
+static int neighbour_is_mergeable_free(block_header_t *candidate)
+{
+    if (candidate == NULL || !header_is_valid(candidate)) {
+        return 0;
+    }
+    return unpack_status(candidate->size_status) == BLOCK_FREE;
+}
+
 // doubly linked list head insertion.
 static free_node_t *free_node_for(block_header_t *header)
 {
