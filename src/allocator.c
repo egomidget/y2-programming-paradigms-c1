@@ -436,4 +436,25 @@ size_t mm_read(void *ptr, size_t offset, void *buf, size_t len)
     memcpy(buf, payload + offset, len);
     return len;
 }
+
+size_t mm_write(void *ptr, size_t offset, const void *src, size_t len)
+{
+    if (src == NULL) {
+        return 0;
+    }
+
+    block_header_t *header = validate_access(ptr, offset, len);
+    if (header == NULL) {
+        return 0;
+    }
+
+    uint8_t *payload = (uint8_t *)ptr;
+    memcpy(payload + offset, src, len);
+
+    // update payload and header, not footer because size hasn't changed
+    header->payload_checksum = checksum_bytes(payload, header->requested_size);
+    header->header_checksum = checksum_bytes(header, offsetof(block_header_t, header_checksum));
+
+    return len;
+}
 }
