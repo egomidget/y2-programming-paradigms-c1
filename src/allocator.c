@@ -357,12 +357,33 @@ static enum block_fault_outcome classify_block(const block_header_t *header,
 
 static void make_quarantine(void *from, void *to)
 {
-    (void)from;
-    (void)to;
-    // TODO
-    // write a quarantine header
-    // write a footer with status quarantine
-    // paint the middle with superblock pattern??
+    uint8_t *start = (uint8_t *)from;
+    uint8_t *end = (to != NULL) ? (uint8_t *)to : (heap_base + heap_size);
+
+    size_t min_quarantine_size = sizeof(block_quarantine_header_t) + sizeof(block_footer_t);
+    if (end <= start || (size_t)(end - start) < min_quarantine_size) {
+        return;
+    }
+
+    static const uint8_t heap_pattern[5] = { 0xA5, 0x5A, 0xC3, 0x3C, 0x96 };
+    uint8_t *middle_start = start + sizeof(block_quarantine_header_t);
+    uint8_t *middle_end = end - sizeof(block_footer_t);
+    for (uint8_t *p = middle_start; p < middle_end; p++) {
+        *p = heap_pattern[(p - middle_start) % 5];
+    }
+
+    uint32_t region_size = (uint32_t)(end - start);
+
+    block_quarantine_header_t *qheader = (block_quarantine_header_t *)start;
+    qheader->magic = MAGIC_QUARANTINE;
+    qheader->size_status = pack_size_status(region_size, BLOCK_QUARANTINED);
+    qheader->header_checksum =
+        checksum_bytes(qheader, offsetof(block_quarantine_header_t, header_checksum));
+
+    block_footer_t *qfooter = (block_footer_t *)(end - sizeof(block_footer_t));
+    qfooter->magic = MAGIC_QUARANTINE;
+    qfooter->size_status = qheader->size_status;
+    qfooter->footer_checksum = checksum_bytes(qfooter, offsetof(block_footer_t, footer_checksum));
 }
 
 static void mark_damaged(block_header_t *header)
