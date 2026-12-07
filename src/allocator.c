@@ -6,6 +6,14 @@
 
 #define ALIGNMENT 40u
 
+#define PAYLOAD_OFFSET ALIGNMENT
+
+static inline size_t align_up(size_t value, size_t alignment)
+{
+    return (value + alignment - 1u) / alignment * alignment;
+}
+#define MIN_BLOCK_SIZE (PAYLOAD_OFFSET + sizeof(free_node_t) + sizeof(block_footer_t))
+
 // magics
 #define MAGIC_SUPERBLOCK 0xCAFEBABEu
 #define MAGIC_HEADER     0xC0FFEE00u
