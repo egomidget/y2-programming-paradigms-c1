@@ -1,0 +1,10 @@
+# Corrupting only the footer (well past the payload) should not affect
+# the header's own validity or the neighbouring block.
+HEAP 4096
+MALLOC 0 64
+MALLOC 1 64
+WRITE 0 0 32
+WRITE 1 0 32
+FLIP_SLOT 0 100 0x10
+CHECK_SAFE 0
+CHECK 1

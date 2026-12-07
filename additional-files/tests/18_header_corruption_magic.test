@@ -1,0 +1,10 @@
+# Flipping a byte just before the payload (inside the header's magic)
+# must be detected -- the allocation must not be trusted afterward.
+HEAP 4096
+MALLOC 0 128
+MALLOC 1 128
+WRITE 0 0 64
+WRITE 1 0 64
+FLIP_SLOT 0 -40 0x01
+CHECK_SAFE 0
+CHECK 1

@@ -1,0 +1,9 @@
+# Swapping two payload bytes (order change, same byte values overall)
+# must still be detected -- this defeats order-independent checksums
+# like plain XOR.
+HEAP 4096
+MALLOC 0 128
+WRITE 0 0 64
+FLIP_SLOT 0 5 0xFF
+FLIP_SLOT 0 6 0xFF
+CHECK_SAFE 0

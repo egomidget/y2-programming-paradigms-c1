@@ -1,0 +1,11 @@
+# The smallest possible payload (1 byte) must still round-trip correctly.
+HEAP 4096
+MALLOC 0 1
+WRITE 0 0 1
+READ 0 0 1
+CHECK 0
+MALLOC 1 1
+WRITE 1 0 1
+CHECK_ALL
+FREE 0
+FREE 1

@@ -1,0 +1,11 @@
+# A storm of faults on a small, fully-packed heap -- worst case for
+# fault containment since blocks sit close together.
+HEAP 1024
+MALLOC 0 100
+MALLOC 1 100
+MALLOC 2 100
+WRITE 0 0 50
+WRITE 1 0 50
+WRITE 2 0 50
+STORM 12345 6
+CHECK_ALL_SAFE

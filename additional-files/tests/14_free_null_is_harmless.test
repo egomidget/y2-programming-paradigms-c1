@@ -1,0 +1,9 @@
+# mm_free(NULL) must be a safe no-op, before and between real frees.
+HEAP 4096
+FREE_NULL
+MALLOC 0 64
+FREE_NULL
+WRITE 0 0 16
+CHECK 0
+FREE 0
+FREE_NULL

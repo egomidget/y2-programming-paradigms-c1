@@ -1,0 +1,25 @@
+# After losing one block to corruption, the allocator should keep
+# serving every other live allocation normally -- degraded, not dead.
+HEAP 2048
+MALLOC 0 128
+MALLOC 1 128
+MALLOC 2 128
+MALLOC 3 128
+WRITE 0 0 64
+WRITE 1 0 64
+WRITE 2 0 64
+WRITE 3 0 64
+FLIP_SLOT 1 20 0x08
+CHECK_SAFE 1
+CHECK 0
+CHECK 2
+CHECK 3
+WRITE 0 64 32
+WRITE 2 64 32
+WRITE 3 64 32
+CHECK 0
+CHECK 2
+CHECK 3
+FREE 0
+FREE 2
+FREE 3

@@ -1,0 +1,9 @@
+# A zero-length read/write on an otherwise valid allocation and offset
+# succeeds trivially (returns length, which is 0) -- it is not an error.
+HEAP 4096
+MALLOC 0 128
+WRITE 0 0 0
+READ 0 0 0
+WRITE 0 10 20
+CHECK 0
+FREE 0

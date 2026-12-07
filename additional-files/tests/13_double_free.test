@@ -1,0 +1,10 @@
+# Freeing the same allocation twice must not corrupt the heap or crash.
+HEAP 4096
+MALLOC 0 128
+WRITE 0 0 32
+FREE 0
+FREE_AGAIN 0
+MALLOC 1 128
+WRITE 1 0 32
+CHECK 1
+FREE 1

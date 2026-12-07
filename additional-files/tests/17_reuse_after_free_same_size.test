@@ -1,0 +1,10 @@
+# Freeing a block and immediately requesting the same size should reuse
+# the same freed space rather than growing the heap usage further.
+HEAP 4096
+MALLOC 0 128
+WRITE 0 0 64
+FREE 0
+MALLOC 1 128
+WRITE 1 0 64
+CHECK 1
+FREE 1

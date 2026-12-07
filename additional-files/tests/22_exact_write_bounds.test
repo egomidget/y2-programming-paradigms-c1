@@ -1,0 +1,12 @@
+# Writes/reads exactly at the requested-size boundary must succeed;
+# anything crossing it must be rejected, not silently truncated.
+HEAP 4096
+MALLOC 0 64
+WRITE 0 0 64
+READ 0 0 64
+CHECK 0
+WRITE_FAIL 0 0 65
+WRITE_FAIL 0 63 2
+READ_FAIL 0 63 2
+WRITE_FAIL 0 64 1
+FREE 0

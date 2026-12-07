@@ -1,0 +1,13 @@
+# Fill a small heap to exhaustion, confirm the next allocation of any
+# size fails cleanly, then free one block and confirm space returns.
+HEAP 512
+TRY_MALLOC 0 100
+TRY_MALLOC 1 100
+TRY_MALLOC 2 100
+TRY_MALLOC 3 100
+TRY_MALLOC 4 100
+EXPECT_NULL 100
+FREE 0
+MALLOC 5 60
+WRITE 5 0 32
+CHECK 5

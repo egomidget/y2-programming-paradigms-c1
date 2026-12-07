@@ -1,0 +1,17 @@
+# Allocation sizes chosen so the payload lands close to the end of the
+# heap -- every returned pointer must still be 40-byte aligned and
+# fully inside the heap.
+HEAP 2048
+MALLOC 0 37
+MALLOC 1 83
+MALLOC 2 1
+MALLOC 3 199
+WRITE 0 0 10
+WRITE 1 0 10
+WRITE 2 0 1
+WRITE 3 0 10
+CHECK_ALL
+FREE 0
+FREE 1
+FREE 2
+FREE 3

@@ -1,0 +1,12 @@
+# Freeing pointers derived from a live allocation at several wrong
+# offsets must be rejected safely; the real allocation stays valid.
+HEAP 4096
+MALLOC 0 256
+WRITE 0 0 64
+FREE_OFFSET 0 1
+FREE_OFFSET 0 -1
+FREE_OFFSET 0 8
+FREE_OFFSET 0 -40
+FREE_OFFSET 0 1000
+CHECK 0
+FREE 0

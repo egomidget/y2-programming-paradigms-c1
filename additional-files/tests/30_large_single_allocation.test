@@ -1,0 +1,12 @@
+# One allocation taking almost the whole heap, and a second request
+# that cannot possibly fit afterward.
+HEAP 4096
+MALLOC 0 3900
+WRITE 0 0 200
+WRITE 0 3800 100
+CHECK 0
+EXPECT_NULL 500
+FREE 0
+MALLOC 1 3900
+CHECK 1
+FREE 1

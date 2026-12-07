@@ -1,0 +1,23 @@
+# Allocate many small blocks, free every other one, then confirm a
+# larger allocation can still succeed via coalescing of the freed gaps.
+HEAP 4096
+MALLOC 0 40
+MALLOC 1 40
+MALLOC 2 40
+MALLOC 3 40
+MALLOC 4 40
+MALLOC 5 40
+FREE 0
+FREE 2
+FREE 4
+MALLOC 6 40
+WRITE 6 0 20
+CHECK 6
+FREE 1
+FREE 3
+FREE 5
+FREE 6
+MALLOC 7 500
+WRITE 7 0 100
+CHECK 7
+FREE 7

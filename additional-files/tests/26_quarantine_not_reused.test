@@ -1,0 +1,14 @@
+# A block whose header AND footer are both destroyed is unrecoverable
+# and must be quarantined -- permanently excluded from the free pool,
+# even under memory pressure that would otherwise reuse it.
+HEAP 1024
+MALLOC 0 128
+MALLOC 1 128
+WRITE 0 0 32
+WRITE 1 0 32
+FLIP_SLOT 0 -40 0x01
+FLIP_SLOT 0 150 0x01
+CHECK_SAFE 0
+CHECK 1
+FREE 1
+TRY_MALLOC 2 900

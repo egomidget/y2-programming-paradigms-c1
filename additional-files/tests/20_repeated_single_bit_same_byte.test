@@ -1,0 +1,8 @@
+# Two single-bit faults landing on the SAME byte (which could cancel
+# out under a naive XOR checksum) must still be detected.
+HEAP 4096
+MALLOC 0 128
+WRITE 0 0 64
+FLIP_SLOT 0 10 0x01
+FLIP_SLOT 0 10 0x02
+CHECK_SAFE 0

@@ -1,0 +1,17 @@
+# Freeing three adjacent blocks in a middle-out order should coalesce
+# into one block large enough for an allocation none of the three parts
+# could individually satisfy.
+HEAP 4096
+MALLOC 0 256
+MALLOC 1 256
+MALLOC 2 256
+WRITE 0 0 64
+WRITE 1 0 64
+WRITE 2 0 64
+FREE 1
+FREE 0
+FREE 2
+MALLOC 3 700
+WRITE 3 0 128
+CHECK 3
+FREE 3

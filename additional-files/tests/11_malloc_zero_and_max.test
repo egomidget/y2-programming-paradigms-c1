@@ -1,0 +1,8 @@
+# mm_malloc(0) and mm_malloc(SIZE_MAX) must both fail cleanly.
+HEAP 4096
+EXPECT_NULL 0
+EXPECT_NULL_MAX
+MALLOC 0 64
+WRITE 0 0 16
+CHECK 0
+FREE 0
