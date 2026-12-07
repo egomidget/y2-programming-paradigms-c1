@@ -86,6 +86,40 @@ static block_footer_t *footer_for(block_header_t *header)
     // gets to the start of the footer
     return (block_footer_t *)(base + block_size - sizeof(block_footer_t));
 }
+// neighbouring helpers 
+static block_footer_t *prev_footer_for(block_header_t *header)
+{
+    uint8_t *footer_start = (uint8_t *)header - sizeof(block_footer_t);
+    if (footer_start < heap_base) {
+        // heap base
+        return NULL;
+    }
+    return (block_footer_t *)footer_start;
+}
+
+static block_header_t *prev_header_from_footer(block_footer_t *prev_footer)
+{
+    uint32_t prev_size = unpack_size(prev_footer->size_status);
+    if (prev_size < MIN_BLOCK_SIZE) {
+        return NULL;
+    }
+    uint8_t *prev_start = (uint8_t *)prev_footer + sizeof(block_footer_t) - prev_size;
+    if (prev_start < heap_base) {
+        return NULL;
+    }
+    return header_at(prev_start);
+}
+
+static block_header_t *next_header_for(block_header_t *header)
+{
+    uint32_t block_size = unpack_size(header->size_status);
+    uint8_t *next_start = (uint8_t *)header + block_size;
+    if (next_start >= heap_base + heap_size) {
+        return NULL;   /* this block reaches (or would overrun) the heap end */
+    }
+    return header_at(next_start);
+}
+
 // writing 
 static void write_block(block_header_t *header, uint32_t block_size,
                          enum block_status status, uint32_t requested_size)
