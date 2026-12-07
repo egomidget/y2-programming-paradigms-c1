@@ -20,6 +20,8 @@ static inline size_t align_up(size_t value, size_t alignment)
 #define MAGIC_FOOTER     0xDECAF000u
 #define MAGIC_QUARANTINE 0xBAAAAAADu
 
+static uint8_t g_heap_pattern[5];
+
 // status configs
 #define STATUS_BITS  2u
 #define STATUS_SHIFT (32u - STATUS_BITS)
