@@ -337,6 +337,31 @@ static int superblock_vote_pattern(const block_superblock_t *sb, uint8_t out_pat
 }
 
 // fault config and helpers 
+static void discover_heap_pattern(const uint8_t *heap, size_t size, uint8_t out_pattern[5])
+{
+    block_superblock_t samples;
+    size_t mid = size / 2;
+
+    memcpy(samples.pattern1, heap, 5);
+    memcpy(samples.pattern2, heap + mid, 5);
+    memcpy(samples.pattern3, heap + size - 5, 5);
+
+    superblock_vote_pattern(&samples, out_pattern);
+}
+static int superblock_is_valid(block_header_t *header)
+{
+    block_superblock_t *sb = (block_superblock_t *)((uint8_t *)header + PAYLOAD_OFFSET + sizeof(free_node_t));
+
+    if (!is_superblock(sb)) {
+        return 0;
+    }
+
+    uint8_t voted[5];
+    superblock_vote_pattern(sb, voted);
+    return memcmp(voted, g_heap_pattern, 5) == 0;
+}
+
+// fault config and helpers
 enum block_fault_outcome {
     BLOCK_FAULT_TRUSTED, // header good, footer good, sizes same
     BLOCK_FAULT_FOOTER_DAMAGED, // header good, footer bad, error correction
@@ -475,6 +500,8 @@ int mm_init(uint8_t *heap, size_t requested_heap_size)
     heap_base = heap;
     heap_size = requested_heap_size;
     free_list_head = NULL;
+
+    discover_heap_pattern(heap_base, heap_size, g_heap_pattern);
 
     // one big free block
     block_header_t *header = header_at(heap_base);
