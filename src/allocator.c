@@ -12,7 +12,7 @@ static inline size_t align_up(size_t value, size_t alignment)
 {
     return (value + alignment - 1u) / alignment * alignment;
 }
-#define MIN_BLOCK_SIZE (PAYLOAD_OFFSET + sizeof(free_node_t) + sizeof(block_footer_t))
+#define MIN_BLOCK_SIZE \ (PAYLOAD_OFFSET + sizeof(free_node_t) + sizeof(block_superblock_t) + sizeof(block_footer_t))
 
 // magics
 #define MAGIC_SUPERBLOCK 0xCAFEBABEu
