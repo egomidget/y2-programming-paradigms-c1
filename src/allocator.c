@@ -175,22 +175,6 @@ static block_header_t *next_header_for(block_header_t *header)
     return header_at(next_start);
 }
 
-static block_header_t *find_next_valid_header(block_header_t *from)
-{
-    uint8_t *candidate = (uint8_t *)from + ALIGNMENT;
-    uint8_t *heap_end = heap_base + heap_size;
-
-    while (candidate + MIN_BLOCK_SIZE <= heap_end) {
-        block_header_t *candidate_header = header_at(candidate);
-        if (header_is_valid(candidate_header) && footer_for_safe(candidate_header) != NULL) {
-            return candidate_header;
-        }
-        candidate += ALIGNMENT;
-    }
-
-    return NULL;
-}
-
 // doubly linked list head insertion.
 static free_node_t *free_node_for(block_header_t *header)
 {
@@ -284,6 +268,22 @@ static int footer_is_valid(const block_footer_t *footer)
     size_t checked_len = offsetof(block_footer_t, footer_checksum);
     uint32_t expected = checksum_bytes(footer, checked_len);
     return expected == footer->footer_checksum;
+}
+
+static block_header_t *find_next_valid_header(block_header_t *from)
+{
+    uint8_t *candidate = (uint8_t *)from + ALIGNMENT;
+    uint8_t *heap_end = heap_base + heap_size;
+
+    while (candidate + MIN_BLOCK_SIZE <= heap_end) {
+        block_header_t *candidate_header = header_at(candidate);
+        if (header_is_valid(candidate_header) && footer_for_safe(candidate_header) != NULL) {
+            return candidate_header;
+        }
+        candidate += ALIGNMENT;
+    }
+
+    return NULL;
 }
 
 // is neighbour free
