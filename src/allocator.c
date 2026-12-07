@@ -225,6 +225,17 @@ static void free_list_remove(block_header_t *header)
 }
 
 // writing 
+static void write_superblock(block_header_t *header)
+{
+    block_superblock_t *sb =
+        (block_superblock_t *)((uint8_t *)header + PAYLOAD_OFFSET + sizeof(free_node_t));
+
+    sb->magic = MAGIC_SUPERBLOCK;
+    memcpy(sb->pattern1, g_heap_pattern, 5);
+    memcpy(sb->pattern2, g_heap_pattern, 5);
+    memcpy(sb->pattern3, g_heap_pattern, 5);
+}
+
 static void write_block(block_header_t *header, uint32_t block_size,
                          enum block_status status, uint32_t requested_size)
 {
