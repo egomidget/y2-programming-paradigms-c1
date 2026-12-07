@@ -83,9 +83,9 @@ typedef struct free_node {
 } free_node_t;
 
 // allocator state
-static uint8_t *heap_base = NULL;
-static size_t   heap_size = 0;
-// checksum validation 
+static uint8_t  *heap_base = NULL;
+static size_t    heap_size = 0;
+static free_node_t *free_list_head = NULL;
 // header and foot helpers
 static block_header_t *header_at(void *block_start)
 {
