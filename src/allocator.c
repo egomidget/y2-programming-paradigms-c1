@@ -658,7 +658,11 @@ void mm_free(void *ptr)
     block_footer_t *footer = footer_for_safe(header);
 
     // already marked as bad
-    if (handle_block_fault(header, footer, payload) != BLOCK_FAULT_TRUSTED) {
+    enum block_fault_outcome outcome = handle_block_fault(header, footer, payload);
+
+    if (outcome == BLOCK_FAULT_BAD_PAYLOAD) {
+        block_footer_t *damaged_footer = footer_for(header);
+        make_quarantine(header, (uint8_t *)damaged_footer + sizeof(block_footer_t));
         return;
     }
 
