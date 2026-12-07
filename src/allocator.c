@@ -406,6 +406,7 @@ int mm_init(uint8_t *heap, size_t requested_heap_size)
     // make a big free block in the heap.
     heap_base = heap;
     heap_size = requested_heap_size;
+    free_list_head = NULL;
 
     // one big free block
     block_header_t *header = header_at(heap_base);
