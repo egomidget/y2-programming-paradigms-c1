@@ -454,6 +454,10 @@ int mm_init(uint8_t *heap, size_t requested_heap_size)
     // base = to root
     // heap is sized asked to be 
     // make a big free block in the heap.
+
+    if (heap == NULL) {
+        return -1;
+    }
     heap_base = heap;
     heap_size = requested_heap_size;
     free_list_head = NULL;
