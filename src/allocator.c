@@ -336,7 +336,9 @@ static void mark_damaged(block_header_t *header)
     footer->footer_checksum = checksum_bytes(footer, offsetof(block_footer_t, footer_checksum));
 }
 
-static void handle_block_fault(block_header_t *header, block_footer_t *footer, void *payload)
+static enum block_fault_outcome handle_block_fault(block_header_t *header,
+                                                     block_footer_t *footer,
+                                                     const void *payload)
 {
     switch (classify_block(header, footer, payload)) {
         case BLOCK_FAULT_TRUSTED:
@@ -366,6 +368,8 @@ static void handle_block_fault(block_header_t *header, block_footer_t *footer, v
             mark_damaged(header);
             break;
     }
+
+    return outcome;
 }
 
 
