@@ -88,6 +88,29 @@ static size_t    heap_size = 0;
 static free_node_t *free_list_head = NULL;
 
 // checksum
+// CRC-32
+static uint32_t checksum_bytes(const void *data, size_t len)
+{
+    const uint8_t *bytes = data;
+    // all 1's
+    uint32_t crc = 0xFFFFFFFFu;
+
+    for (size_t i = 0; i < len; i++) {
+        crc ^= bytes[i];
+        for (int bit = 0; bit < 8; bit++) {
+            if (crc & 1u) {
+                // generator polynomial on shift
+                crc = (crc >> 1) ^ 0xEDB88320u;
+            } else {
+                crc >>= 1;
+            }
+        }
+    }
+
+    // flip the bits
+    return crc ^ 0xFFFFFFFFu;
+}
+
 // header and foot helpers
 static block_header_t *header_at(void *block_start)
 {
