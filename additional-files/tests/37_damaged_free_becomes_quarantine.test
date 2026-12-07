@@ -1,0 +1,24 @@
+# Freeing a DAMAGED block is only allowed to do one thing: convert it
+# to QUARANTINED. The main risk this guards against is the quarantine
+# conversion itself overrunning into the live neighbour (an off-by-one
+# in the footer/region-bounds math used to paint the quarantine region)
+# -- that's the part this test can actually prove via the harness.
+HEAP 320
+MALLOC 0 100
+MALLOC 1 100
+WRITE 0 0 50
+WRITE 1 0 50
+FLIP_SLOT 0 10 0x01
+CHECK_SAFE 0
+FREE 0
+# slot1 must be completely unaffected by slot0's damaged->quarantine
+# conversion -- this is what would catch a bounds bug in that path.
+CHECK 1
+FREE_AGAIN 0
+CHECK 1
+FREE 1
+# Heap must remain fully healthy and reusable afterward.
+MALLOC 2 60
+WRITE 2 0 30
+CHECK 2
+FREE 2
