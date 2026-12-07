@@ -304,4 +304,55 @@ int mm_init(uint8_t *heap, size_t requested_heap_size)
 
     return 0;
 }
+
+void *mm_malloc(size_t size)
+{
+    if (size == 0) {
+        return NULL;
+    }
+    size_t max_payload = SIZE_MASK - PAYLOAD_OFFSET - sizeof(block_footer_t);
+    if (size > max_payload) {
+        return NULL;
+    }
+    // need space for the header and footer also, needs to be a multiple of 40 (ALIGMENT)
+    uint32_t required_block_size = (uint32_t)align_up(PAYLOAD_OFFSET + size + sizeof(block_footer_t), ALIGNMENT);
+
+
+    // first fit - looks at the head of the free list
+    free_node_t *node = free_list_head;
+    block_header_t *header = NULL;
+    // search through the list until a section that is big enough is nominated
+    while (node != NULL) {
+        block_header_t *candidate = header_at((uint8_t *)node - PAYLOAD_OFFSET);
+        if (unpack_size(candidate->size_status) >= required_block_size) {
+            header = candidate;
+            break;
+        }
+        node = node->next;
+    }
+
+    // no space available big enough
+    if (header == NULL) {
+        return NULL;
+    }
+
+    uint32_t found_block_size = unpack_size(header->size_status);
+    // TODO: linked list methods
+    free_list_remove(header);
+
+    uint32_t remainder = found_block_size - required_block_size;
+    if (remainder >= MIN_BLOCK_SIZE) {
+        // split if big enough left
+        block_header_t *remainder_header = header_at((uint8_t *)header + required_block_size);
+        write_block(remainder_header, remainder, BLOCK_FREE, 0);
+        free_list_insert(remainder_header);
+
+        write_block(header, required_block_size, BLOCK_USED, (uint32_t)size);
+    } else {
+        // alt write block with the padding
+        write_block(header, found_block_size, BLOCK_USED, (uint32_t)size);
+    }
+
+    return (uint8_t *)header + PAYLOAD_OFFSET;
+}
 }
