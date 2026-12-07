@@ -596,6 +596,11 @@ void mm_free(void *ptr)
         return;
     }
 
+    // not sure
+    uint8_t *payload = (uint8_t *)ptr;
+    if (!is_valid_payload_pointer(payload)) {
+        return;
+    }
 
     block_header_t *header = header_at(payload - PAYLOAD_OFFSET);
     block_footer_t *footer = footer_for_safe(header);
