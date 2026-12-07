@@ -143,6 +143,7 @@ static void write_block(block_header_t *header, uint32_t block_size,
     footer->footer_checksum = checksum_bytes(footer, offsetof(block_footer_t, footer_checksum));
 }
 
+// checksum validation
 static int header_is_valid(const block_header_t *header)
 {
     if (header->magic != MAGIC_HEADER) {
