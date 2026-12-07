@@ -73,6 +73,19 @@ typedef struct {
 static uint8_t *heap_base = NULL;
 static size_t   heap_size = 0;
 // checksum validation 
+// header and foot helpers
+static block_header_t *header_at(void *block_start)
+{
+    return (block_header_t *)block_start;
+}
+
+static block_footer_t *footer_for(block_header_t *header)
+{
+    uint8_t *base = (uint8_t *)header;
+    uint32_t block_size = unpack_size(header->size_status);
+    // gets to the start of the footer
+    return (block_footer_t *)(base + block_size - sizeof(block_footer_t));
+}
 // writing 
 static void write_block(block_header_t *header, uint32_t block_size,
                          enum block_status status, uint32_t requested_size)
