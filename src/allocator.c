@@ -124,6 +124,23 @@ static block_footer_t *footer_for(block_header_t *header)
     // gets to the start of the footer
     return (block_footer_t *)(base + block_size - sizeof(block_footer_t));
 }
+
+static block_footer_t *footer_for_safe(block_header_t *header)
+{
+    uint32_t block_size = unpack_size(header->size_status);
+    if (block_size < MIN_BLOCK_SIZE) {
+        return NULL;
+    }
+
+    uint8_t *start = (uint8_t *)header;
+    uint8_t *end = start + block_size;
+    if (start < heap_base || end > heap_base + heap_size) {
+        return NULL;
+    }
+
+    return (block_footer_t *)(end - sizeof(block_footer_t));
+}
+
 // neighbouring helpers 
 static block_footer_t *prev_footer_for(block_header_t *header)
 {
