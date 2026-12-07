@@ -120,6 +120,29 @@ static block_header_t *next_header_for(block_header_t *header)
     return header_at(next_start);
 }
 
+// doubly linked list head insertion.
+static void free_list_insert(block_header_t *header)
+{
+    node->prev = NULL;
+    node->next = free_list_head;
+    if (free_list_head != NULL) {
+        free_list_head->prev = node;
+    }
+    free_list_head = node;
+}
+
+static void free_list_remove(block_header_t *header)
+{
+    if (node->prev != NULL) {
+        node->prev->next = node->next;
+    } else {
+        free_list_head = node->next;
+    }
+    if (node->next != NULL) {
+        node->next->prev = node->prev;
+    }
+}
+
 // writing 
 static void write_block(block_header_t *header, uint32_t block_size,
                          enum block_status status, uint32_t requested_size)
