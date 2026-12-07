@@ -175,15 +175,6 @@ static block_header_t *next_header_for(block_header_t *header)
     return header_at(next_start);
 }
 
-// is neighbour free
-static int neighbour_is_mergeable_free(block_header_t *candidate)
-{
-    if (candidate == NULL || !header_is_valid(candidate)) {
-        return 0;
-    }
-    return unpack_status(candidate->size_status) == BLOCK_FREE;
-}
-
 // doubly linked list head insertion.
 static free_node_t *free_node_for(block_header_t *header)
 {
@@ -259,6 +250,22 @@ static int footer_is_valid(const block_footer_t *footer)
     size_t checked_len = offsetof(block_footer_t, footer_checksum);
     uint32_t expected = checksum_bytes(footer, checked_len);
     return expected == footer->footer_checksum;
+}
+
+// is neighbour free
+static int neighbour_is_mergeable_free(block_header_t *candidate)
+{
+    if (candidate == NULL || !header_is_valid(candidate)) {
+        return 0;
+    }
+    block_footer_t *candidate_footer = footer_for_safe(candidate);
+    if (!footer_is_valid(candidate_footer)) {
+        return 0;
+    }
+    if (unpack_size(candidate->size_status) != unpack_size(candidate_footer->size_status)) {
+        return 0;
+    }
+    return unpack_status(candidate->size_status) == BLOCK_FREE;
 }
 
 static int payload_is_valid(const block_header_t *header, const void *payload)
