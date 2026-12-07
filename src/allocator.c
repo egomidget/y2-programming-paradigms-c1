@@ -364,7 +364,9 @@ static enum block_fault_outcome handle_block_fault(block_header_t *header,
                                                      block_footer_t *footer,
                                                      const void *payload)
 {
-    switch (classify_block(header, footer, payload)) {
+    enum block_fault_outcome outcome = classify_block(header, footer, payload);
+
+    switch (outcome) {
         case BLOCK_FAULT_TRUSTED:
             break;
 
