@@ -1,0 +1,20 @@
+# Regression test: an invalid FREE_OFFSET pointer must never corrupt
+# the block it actually lands inside, nor its neighbours. A naive
+# "treat any bad pointer as a corrupted real block, then quarantine
+# it" implementation can wipe real, live, uncorrupted bytes here.
+HEAP 4096
+MALLOC 0 160
+MALLOC 1 160
+MALLOC 2 160
+WRITE 0 0 80
+WRITE 1 0 80
+WRITE 2 0 80
+FREE_OFFSET 0 8
+FREE_OFFSET 0 -8
+FREE_OFFSET 1 20
+CHECK 0
+CHECK 1
+CHECK 2
+FREE 0
+FREE 1
+FREE 2

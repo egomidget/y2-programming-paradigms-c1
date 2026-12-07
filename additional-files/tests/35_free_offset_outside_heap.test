@@ -1,0 +1,15 @@
+# A FREE_OFFSET far enough to land outside the heap entirely must be
+# rejected safely (no crash, no out-of-bounds write) and must not
+# disturb any live allocation.
+HEAP 4096
+MALLOC 0 128
+MALLOC 1 128
+WRITE 0 0 64
+WRITE 1 0 64
+FREE_OFFSET 0 100000
+FREE_OFFSET 0 -100000
+FREE_OFFSET 1 5000
+CHECK 0
+CHECK 1
+FREE 0
+FREE 1

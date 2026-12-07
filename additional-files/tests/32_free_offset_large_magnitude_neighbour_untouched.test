@@ -1,0 +1,19 @@
+# Same regression as 31, but with offsets large enough to land the
+# computed "header" deep inside a neighbouring block's payload --
+# the worst case for accidental quarantine overreach.
+HEAP 4096
+MALLOC 0 160
+MALLOC 1 160
+MALLOC 2 160
+WRITE 0 0 100
+WRITE 1 0 100
+WRITE 2 0 100
+FREE_OFFSET 1 -150
+FREE_OFFSET 1 150
+FREE_OFFSET 2 -300
+CHECK 0
+CHECK 1
+CHECK 2
+FREE 0
+FREE 1
+FREE 2

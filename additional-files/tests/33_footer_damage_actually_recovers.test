@@ -1,0 +1,19 @@
+# header valid + footer invalid is defined as error-correction
+# territory, not quarantine: the block must come back FULLY usable
+# afterward, not just "safely reject". A stub/no-op error-correction
+# path would only satisfy CHECK_SAFE, never plain CHECK.
+# requested_size=128 -> block_size=align_up(40+128+12,40)=200, so this
+# block's footer sits at relative offset 200-40-12=148 from the payload.
+HEAP 4096
+MALLOC 0 128
+MALLOC 1 128
+WRITE 0 0 64
+WRITE 1 0 64
+FLIP_SLOT 0 148 0x01
+CHECK 0
+CHECK 1
+WRITE 0 64 32
+READ 0 64 32
+CHECK 0
+FREE 0
+FREE 1
