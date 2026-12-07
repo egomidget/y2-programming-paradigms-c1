@@ -77,6 +77,11 @@ typedef struct {
     uint32_t header_checksum;
 } block_quarantine_header_t;
 
+typedef struct free_node {
+    struct free_node *next;
+    struct free_node *prev;
+} free_node_t;
+
 // allocator state
 static uint8_t *heap_base = NULL;
 static size_t   heap_size = 0;
