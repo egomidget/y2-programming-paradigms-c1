@@ -388,4 +388,52 @@ void *mm_malloc(size_t size)
 
     return (uint8_t *)header + PAYLOAD_OFFSET;
 }
+
+static block_header_t *validate_access(void *ptr, size_t offset, size_t len)
+{
+    // empty
+    if (ptr == NULL || len == 0) {
+        return NULL;
+    }
+
+    // alignment
+    uint8_t *payload = (uint8_t *)ptr;
+    if (payload < heap_base + PAYLOAD_OFFSET || payload >= heap_base + heap_size) {
+        return NULL;
+    }
+
+    block_header_t *header = header_at(payload - PAYLOAD_OFFSET);
+    block_footer_t *footer = footer_for_safe(header);
+
+    // fault
+    if (handle_block_fault(header, footer, payload) != BLOCK_FAULT_TRUSTED) {
+        return NULL;
+    }
+    // status
+    if (unpack_status(header->size_status) != BLOCK_USED) {
+        return NULL;
+    }
+    // bounds
+    if (offset > header->requested_size || len > header->requested_size - offset) {
+        return NULL;
+    }
+
+    return header;
+}
+
+size_t mm_read(void *ptr, size_t offset, void *buf, size_t len)
+{
+    if (buf == NULL) {
+        return 0;
+    }
+
+    block_header_t *header = validate_access(ptr, offset, len);
+    if (header == NULL) {
+        return 0;
+    }
+
+    uint8_t *payload = (uint8_t *)ptr;
+    memcpy(buf, payload + offset, len);
+    return len;
+}
 }
