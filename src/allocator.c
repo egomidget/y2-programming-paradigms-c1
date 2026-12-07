@@ -350,6 +350,7 @@ static void discover_heap_pattern(const uint8_t *heap, size_t size, uint8_t out_
 
     superblock_vote_pattern(&samples, out_pattern);
 }
+
 static int superblock_is_valid(block_header_t *header)
 {
     block_superblock_t *sb = (block_superblock_t *)((uint8_t *)header + PAYLOAD_OFFSET + sizeof(free_node_t));
