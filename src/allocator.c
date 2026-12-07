@@ -121,8 +121,16 @@ static block_header_t *next_header_for(block_header_t *header)
 }
 
 // doubly linked list head insertion.
+static free_node_t *free_node_for(block_header_t *header)
+{
+    uint8_t *base = (uint8_t *)header;
+    return (free_node_t *)(base + PAYLOAD_OFFSET);
+}
+
 static void free_list_insert(block_header_t *header)
 {
+    free_node_t *node = free_node_for(header);
+
     node->prev = NULL;
     node->next = free_list_head;
     if (free_list_head != NULL) {
@@ -133,6 +141,8 @@ static void free_list_insert(block_header_t *header)
 
 static void free_list_remove(block_header_t *header)
 {
+    free_node_t *node = free_node_for(header);
+
     if (node->prev != NULL) {
         node->prev->next = node->next;
     } else {
