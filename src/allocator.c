@@ -513,6 +513,14 @@ void *mm_malloc(size_t size)
     return (uint8_t *)header + PAYLOAD_OFFSET;
 }
 
+static int is_valid_payload_pointer(const uint8_t *payload)
+{
+    if (payload < heap_base + PAYLOAD_OFFSET || payload >= heap_base + heap_size) {
+        return 0;
+    }
+    return ((size_t)(payload - heap_base)) % ALIGNMENT == 0;
+}
+
 static block_header_t *validate_access(void *ptr, size_t offset, size_t len)
 {
     // empty
@@ -522,7 +530,7 @@ static block_header_t *validate_access(void *ptr, size_t offset, size_t len)
 
     // alignment
     uint8_t *payload = (uint8_t *)ptr;
-    if (payload < heap_base + PAYLOAD_OFFSET || payload >= heap_base + heap_size) {
+    if (!is_valid_payload_pointer(payload)) {
         return NULL;
     }
 
