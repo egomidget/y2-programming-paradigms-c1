@@ -8,7 +8,9 @@ TEST_DIR  := additional-files
 LIB     := liballocator.so
 HARNESS := testharness
 
-.PHONY: all clean test
+ANALYSIS_DIR := tools/analysis
+
+.PHONY: all clean test analysis analysis-clean
 
 all: $(LIB) $(HARNESS)
 
@@ -26,5 +28,11 @@ test: all
 	    ./$(HARNESS) $$f || true; \
 	done
 
-clean:
+analysis: all
+	$(MAKE) -C $(ANALYSIS_DIR) run
+
+analysis-clean:
+	$(MAKE) -C $(ANALYSIS_DIR) clean
+
+clean: analysis-clean
 	rm -f $(LIB) $(HARNESS)
