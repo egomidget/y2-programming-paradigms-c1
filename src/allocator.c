@@ -54,7 +54,8 @@ static inline enum block_status unpack_status(uint32_t size_status)
 }
 
 // static structures of block chunksx
-typedef struct { 
+// no padding - exactly 19 bytes as designed
+typedef struct __attribute__((packed)) {
     uint32_t magic;
     uint8_t  pattern1[5];
     uint8_t  pattern2[5];
