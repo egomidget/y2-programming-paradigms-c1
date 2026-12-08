@@ -140,7 +140,7 @@ static block_footer_t *footer_for_safe(block_header_t *header)
 
     uint8_t *start = (uint8_t *)header;
     uint8_t *end = start + block_size;
-    if (start < heap_base || end > heap_base + heap_size) {
+    if (start < block_region_start || end > heap_base + heap_size) {
         return NULL;
     }
 
@@ -151,8 +151,8 @@ static block_footer_t *footer_for_safe(block_header_t *header)
 static block_footer_t *prev_footer_for(block_header_t *header)
 {
     uint8_t *footer_start = (uint8_t *)header - sizeof(block_footer_t);
-    if (footer_start < heap_base) {
         // heap base
+    if (footer_start < block_region_start) {
         return NULL;
     }
     return (block_footer_t *)footer_start;
@@ -165,7 +165,7 @@ static block_header_t *prev_header_from_footer(block_footer_t *prev_footer)
         return NULL;
     }
     uint8_t *prev_start = (uint8_t *)prev_footer + sizeof(block_footer_t) - prev_size;
-    if (prev_start < heap_base) {
+    if (prev_start < block_region_start) {
         return NULL;
     }
     return header_at(prev_start);
@@ -188,29 +188,41 @@ static free_node_t *free_node_for(block_header_t *header)
     return (free_node_t *)(base + PAYLOAD_OFFSET);
 }
 
+static uint32_t header_offset(block_header_t *header)
+{
+    return header == NULL ? 0u : (uint32_t)((uint8_t *)header - heap_base);
+}
+
+static block_header_t *header_from_offset(uint32_t offset)
+{
+    return offset == 0u ? NULL : header_at(heap_base + offset);
+}
+
 static void free_list_insert(block_header_t *header)
 {
     free_node_t *node = free_node_for(header);
 
-    node->prev = NULL;
-    node->next = free_list_head;
+    node->prev_offset = 0u;
+    node->next_offset = header_offset(free_list_head);
     if (free_list_head != NULL) {
-        free_list_head->prev = node;
+        free_node_for(free_list_head)->prev_offset = header_offset(header);
     }
-    free_list_head = node;
+    free_list_head = header;
 }
 
 static void free_list_remove(block_header_t *header)
 {
     free_node_t *node = free_node_for(header);
+    block_header_t *prev = header_from_offset(node->prev_offset);
+    block_header_t *next = header_from_offset(node->next_offset);
 
-    if (node->prev != NULL) {
-        node->prev->next = node->next;
+    if (prev != NULL) {
+        free_node_for(prev)->next_offset = node->next_offset;
     } else {
-        free_list_head = node->next;
+        free_list_head = next;
     }
-    if (node->next != NULL) {
-        node->next->prev = node->prev;
+    if (next != NULL) {
+        free_node_for(next)->prev_offset = node->prev_offset;
     }
 }
 
