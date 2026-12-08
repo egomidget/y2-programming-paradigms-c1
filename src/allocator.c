@@ -690,6 +690,12 @@ void mm_free(void *ptr)
         return;
     }
 
+    enum block_status status = unpack_status(header->size_status);
+    if (status != BLOCK_USED) {
+        // it should be trusted at this point, and if its not used it should be free, and theerefore doesn't need freeing
+        return;
+    }
+
     // colescing
     block_header_t *merged_start = header;
     uint32_t merged_size = unpack_size(header->size_status);
