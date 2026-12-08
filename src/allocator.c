@@ -642,6 +642,25 @@ size_t mm_write(void *ptr, size_t offset, const void *src, size_t len)
     return len;
 }
 
+static uint32_t absorb_or_quarantine_neighbour(block_header_t *candidate)
+{
+    if (!neighbour_is_mergeable_free(candidate)) {
+        return 0;
+    }
+
+    uint32_t size = unpack_size(candidate->size_status);
+
+    if (!superblock_is_valid(candidate)) {
+        free_list_remove(candidate);
+        block_footer_t *candidate_footer = footer_for(candidate);
+        make_quarantine(candidate, (uint8_t *)candidate_footer + sizeof(block_footer_t));
+        return 0;
+    }
+
+    free_list_remove(candidate);
+    return size;
+}
+
 void mm_free(void *ptr)
 {
     if (ptr == NULL) {
