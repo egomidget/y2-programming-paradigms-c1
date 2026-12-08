@@ -355,7 +355,6 @@ static int superblock_vote_pattern(const block_superblock_t *sb, uint8_t out_pat
     return all_agreed;
 }
 
-// fault config and helpers 
 static void discover_heap_pattern(const uint8_t *heap, size_t size, uint8_t out_pattern[5])
 {
     block_superblock_t samples;
@@ -584,7 +583,6 @@ void *mm_malloc(size_t size)
     }
 
     uint32_t found_block_size = unpack_size(header->size_status);
-    // TODO: linked list methods
     free_list_remove(header);
 
     uint32_t remainder = found_block_size - required_block_size;
@@ -705,7 +703,6 @@ void mm_free(void *ptr)
         return;
     }
 
-    // not sure
     uint8_t *payload = (uint8_t *)ptr;
     if (!is_valid_payload_pointer(payload)) {
         return;
