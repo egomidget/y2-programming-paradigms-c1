@@ -226,16 +226,17 @@ static void free_list_remove(block_header_t *header)
     }
 }
 
-// writing 
-static void write_superblock(block_header_t *header)
+// writing
+static void paint_free_region(block_header_t *header)
 {
-    block_superblock_t *sb =
-        (block_superblock_t *)((uint8_t *)header + PAYLOAD_OFFSET + sizeof(free_node_t));
+    uint8_t *region_start = (uint8_t *)header + PAYLOAD_OFFSET + sizeof(free_node_t);
+    block_footer_t *footer = footer_for(header);
+    uint8_t *region_end = (uint8_t *)footer;
 
-    sb->magic = MAGIC_SUPERBLOCK;
-    memcpy(sb->pattern1, g_heap_pattern, 5);
-    memcpy(sb->pattern2, g_heap_pattern, 5);
-    memcpy(sb->pattern3, g_heap_pattern, 5);
+    for (uint8_t *p = region_start; p < region_end; p++) {
+        size_t absolute_offset = (size_t)(p - heap_base);
+        *p = g_heap_pattern[absolute_offset % 5];
+    }
 }
 
 static void write_block(block_header_t *header, uint32_t block_size,
@@ -259,7 +260,7 @@ static void write_block(block_header_t *header, uint32_t block_size,
     // update footer cs
     footer->footer_checksum = checksum_bytes(footer, offsetof(block_footer_t, footer_checksum));
     if (status == BLOCK_FREE) {
-        write_superblock(header);
+        paint_free_region(header);
     }
 }
 
@@ -367,20 +368,34 @@ static void discover_heap_pattern(const uint8_t *heap, size_t size, uint8_t out_
     superblock_vote_pattern(&samples, out_pattern);
 }
 
-static int superblock_is_valid(block_header_t *header)
+static void write_persistent_superblock(const uint8_t pattern[5])
 {
-    block_superblock_t *sb = (block_superblock_t *)((uint8_t *)header + PAYLOAD_OFFSET + sizeof(free_node_t));
+    block_superblock_t *sb = (block_superblock_t *)heap_base;
 
-    if (!is_superblock(sb)) {
-        return 0;
-    }
+    sb->magic = MAGIC_SUPERBLOCK;
+    memcpy(sb->pattern1, pattern, 5);
+    memcpy(sb->pattern2, pattern, 5);
+    memcpy(sb->pattern3, pattern, 5);
 
-    uint8_t voted[5];
-    superblock_vote_pattern(sb, voted);
-    return memcmp(voted, g_heap_pattern, 5) == 0;
+    heap_base[sizeof(block_superblock_t)] = g_heap_pattern[sizeof(block_superblock_t) % 5];
 }
 
 // fault config and helpers
+static int free_region_matches_pattern(block_header_t *header)
+{
+    uint8_t *region_start = (uint8_t *)header + PAYLOAD_OFFSET + sizeof(free_node_t);
+    block_footer_t *footer = footer_for(header);
+    uint8_t *region_end = (uint8_t *)footer;
+
+    for (uint8_t *p = region_start; p < region_end; p++) {
+        size_t absolute_offset = (size_t)(p - heap_base);
+        if (*p != g_heap_pattern[absolute_offset % 5]) {
+            return 0;
+        }
+    }
+    return 1;
+}
+
 enum block_fault_outcome {
     BLOCK_FAULT_TRUSTED, // header good, footer good, sizes same
     BLOCK_FAULT_FOOTER_DAMAGED, // header good, footer bad, error correction
@@ -427,11 +442,11 @@ static void make_quarantine(void *from, void *to)
         return;
     }
 
-    static const uint8_t heap_pattern[5] = { 0xA5, 0x5A, 0xC3, 0x3C, 0x96 };
     uint8_t *middle_start = start + sizeof(block_quarantine_header_t);
     uint8_t *middle_end = end - sizeof(block_footer_t);
     for (uint8_t *p = middle_start; p < middle_end; p++) {
-        *p = heap_pattern[(p - middle_start) % 5];
+        size_t absolute_offset = (size_t)(p - heap_base);
+        *p = g_heap_pattern[absolute_offset % 5];
     }
 
     uint32_t region_size = (uint32_t)(end - start);
@@ -516,15 +531,24 @@ int mm_init(uint8_t *heap, size_t requested_heap_size)
     if (heap == NULL) {
         return -1;
     }
+    if (requested_heap_size < SUPERBLOCK_RESERVED_SIZE + MIN_BLOCK_SIZE || requested_heap_size > SIZE_MASK) {
+        return -1;
+    }
+
     heap_base = heap;
     heap_size = requested_heap_size;
+    block_region_start = heap_base + SUPERBLOCK_RESERVED_SIZE;
     free_list_head = NULL;
 
-    discover_heap_pattern(heap_base, heap_size, g_heap_pattern);
+    uint8_t discovered_pattern[5];
+    discover_heap_pattern(heap_base, heap_size, discovered_pattern);
+    memcpy(g_heap_pattern, discovered_pattern, 5);
+    write_persistent_superblock(discovered_pattern);
 
     // one big free block
-    block_header_t *header = header_at(heap_base);
-    write_block(header, (uint32_t)heap_size, BLOCK_FREE, 0);
+    uint32_t usable_size = (uint32_t)(heap_size - SUPERBLOCK_RESERVED_SIZE);
+    block_header_t *header = header_at(block_region_start);
+    write_block(header, usable_size, BLOCK_FREE, 0);
     free_list_insert(header);
 
     return 0;
@@ -542,18 +566,16 @@ void *mm_malloc(size_t size)
     // need space for the header and footer also, needs to be a multiple of 40 (ALIGMENT)
     uint32_t required_block_size = (uint32_t)align_up(PAYLOAD_OFFSET + size + sizeof(block_footer_t), ALIGNMENT);
 
-
     // first fit - looks at the head of the free list
-    free_node_t *node = free_list_head;
+    block_header_t *candidate = free_list_head;
     block_header_t *header = NULL;
     // search through the list until a section that is big enough is nominated
-    while (node != NULL) {
-        block_header_t *candidate = header_at((uint8_t *)node - PAYLOAD_OFFSET);
+    while (candidate != NULL) {
         if (unpack_size(candidate->size_status) >= required_block_size) {
             header = candidate;
             break;
         }
-        node = node->next;
+        candidate = header_from_offset(free_node_for(candidate)->next_offset);
     }
 
     // no space available big enough
@@ -583,7 +605,7 @@ void *mm_malloc(size_t size)
 
 static int is_valid_payload_pointer(const uint8_t *payload)
 {
-    if (payload < heap_base + PAYLOAD_OFFSET || payload >= heap_base + heap_size) {
+    if (payload < block_region_start + PAYLOAD_OFFSET || payload >= heap_base + heap_size) {
         return 0;
     }
     return ((size_t)(payload - heap_base)) % ALIGNMENT == 0;
@@ -666,7 +688,7 @@ static uint32_t absorb_or_quarantine_neighbour(block_header_t *candidate)
 
     uint32_t size = unpack_size(candidate->size_status);
 
-    if (!superblock_is_valid(candidate)) {
+    if (!free_region_matches_pattern(candidate)) {
         free_list_remove(candidate);
         block_footer_t *candidate_footer = footer_for(candidate);
         make_quarantine(candidate, (uint8_t *)candidate_footer + sizeof(block_footer_t));
