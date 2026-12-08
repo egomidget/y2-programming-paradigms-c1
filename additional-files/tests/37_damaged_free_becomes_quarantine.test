@@ -3,7 +3,7 @@
 # conversion itself overrunning into the live neighbour (an off-by-one
 # in the footer/region-bounds math used to paint the quarantine region)
 # -- that's the part this test can actually prove via the harness.
-HEAP 320
+HEAP 340
 MALLOC 0 100
 MALLOC 1 100
 WRITE 0 0 50

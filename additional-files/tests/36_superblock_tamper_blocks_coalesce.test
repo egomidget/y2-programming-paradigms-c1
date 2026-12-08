@@ -1,30 +1,25 @@
-# When a block is freed, its payload gets a 3-copy superblock pattern
-# painted at a fixed offset (PAYLOAD_OFFSET + sizeof(free_node_t) = 56
-# bytes into the block). This exists specifically to catch corruption
-# deep inside a FREE block's own capacity -- bytes header/footer
-# checksums never cover, since those only protect their own 20/12
-# bytes, not the much larger free region between them.
-#
-# Here we flip the SAME byte position in two of the three pattern
-# copies (via FLIP_SLOT relative to slot0, reaching into slot1's own
-# block once slot1 is freed) so a naive majority vote would side with
-# the two matching corrupted copies -- the only thing that can catch
-# this is comparing the voted result against the known-correct
-# canonical heap pattern, which is exactly what a real superblock
-# check must do.
+# When a block is freed, the capacity left over after its free_node_t
+# pointers (8 bytes: two uint32_t offsets) gets painted with the
+# recurring heap pattern, phase-aligned to heap_base -- not a small
+# fixed-size struct, just raw pattern bytes across the whole free
+# region. This exists specifically to catch corruption deep inside a
+# FREE block's own capacity -- bytes header/footer checksums never
+# cover, since those only protect their own 20/12 bytes, not the much
+# larger free region between them.
 #
 # HEAP is sized to EXACTLY 3 blocks of 160 bytes (requested_size=100
-# each: block_size = align_up(40+100+12,40) = 160) with zero leftover
-# free space anywhere else -- so the only way a 280-byte-block request
-# (requested_size=200) can ever succeed is if slot0 and slot1's blocks
-# actually merge into one 320-byte free block.
+# each: block_size = align_up(20+100+12,40) = 160) plus the one
+# reserved 20-byte slot for the persistent superblock, with zero
+# leftover free space anywhere else -- so the only way a 280-byte-
+# block request (requested_size=200) can ever succeed is if slot0
+# and slot1's blocks actually merge into one 320-byte free block.
 #
-# slot1's own block starts at absolute offset 160. Its superblock sits
-# at relative offset 56 within that block -> absolute 216 -> relative
-# offset 176 from slot0's payload pointer. pattern1[0] is at
-# superblock+4 (=180 relative to slot0), pattern2[0] at superblock+9
-# (=185 relative to slot0).
-HEAP 480
+# slot1's own block starts at relative offset 160 from slot0's block
+# start. Its free-paintable region starts right after its own
+# free_node_t, at relative offset 160+20+8=188 from slot0's block
+# start, i.e. relative offset 188-20=168 from slot0's own payload
+# pointer (slot0's payload is 20 bytes into its own block).
+HEAP 500
 MALLOC 0 100
 MALLOC 1 100
 MALLOC 2 100
@@ -32,8 +27,7 @@ WRITE 0 0 50
 WRITE 1 0 50
 WRITE 2 0 50
 FREE 1
-FLIP_SLOT 0 180 0xFF
-FLIP_SLOT 0 185 0xFF
+FLIP_SLOT 0 168 0xFF
 FREE 0
 # Tampering correctly detected -> slot0 and slot1 must NOT have merged,
 # so a request needing the combined ~280-byte block must fail.

@@ -3,7 +3,7 @@
 # reject (CHECK_SAFE), but the quarantine scan/wipe must never touch
 # the neighbouring block's live data, and the allocator must stay
 # usable afterward.
-# requested_size=128 -> block_size=200, footer relative offset=148
+# requested_size=128 -> block_size=160, footer relative offset=128
 # (see 33_footer_damage_actually_recovers.test for the derivation).
 HEAP 4096
 MALLOC 0 128
@@ -12,8 +12,8 @@ MALLOC 2 128
 WRITE 0 0 64
 WRITE 1 0 64
 WRITE 2 0 64
-FLIP_SLOT 1 -40 0x01
-FLIP_SLOT 1 148 0x01
+FLIP_SLOT 1 -20 0x01
+FLIP_SLOT 1 130 0x01
 CHECK_SAFE 1
 CHECK 0
 CHECK 2
