@@ -680,8 +680,13 @@ void mm_free(void *ptr)
     enum block_fault_outcome outcome = handle_block_fault(header, footer, payload);
 
     if (outcome == BLOCK_FAULT_BAD_PAYLOAD) {
+        // damaged when freed become quarantined
         block_footer_t *damaged_footer = footer_for(header);
         make_quarantine(header, (uint8_t *)damaged_footer + sizeof(block_footer_t));
+        return;
+    }
+    if (outcome != BLOCK_FAULT_TRUSTED) {
+        // should already be quarantined then
         return;
     }
 
