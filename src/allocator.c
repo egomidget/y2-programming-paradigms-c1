@@ -750,3 +750,101 @@ void mm_free(void *ptr)
     write_block(merged_start, merged_size, BLOCK_FREE, 0);
     free_list_insert(merged_start);
 }
+
+static void resize_used_block(block_header_t *header, uint32_t new_block_size,
+                               uint32_t old_requested_size, uint32_t new_requested_size)
+{
+    uint8_t *payload = (uint8_t *)header + PAYLOAD_OFFSET;
+
+    if (new_requested_size > old_requested_size) {
+        memset(payload + old_requested_size, 0, new_requested_size - old_requested_size);
+    }
+
+    header->size_status = pack_size_status(new_block_size, BLOCK_USED);
+    header->requested_size = new_requested_size;
+    header->payload_checksum = checksum_bytes(payload, new_requested_size);
+    header->header_checksum = checksum_bytes(header, offsetof(block_header_t, header_checksum));
+
+    block_footer_t *footer = footer_for(header);
+    footer->magic = MAGIC_FOOTER;
+    footer->size_status = header->size_status;
+    footer->footer_checksum = checksum_bytes(footer, offsetof(block_footer_t, footer_checksum));
+}
+
+void *mm_realloc(void *ptr, size_t new_size)
+{
+    if (ptr == NULL) {
+        return mm_malloc(new_size);
+    }
+    if (new_size == 0) {
+        mm_free(ptr);
+        return NULL;
+    }
+
+    uint8_t *payload = (uint8_t *)ptr;
+    if (!is_valid_payload_pointer(payload)) {
+        return NULL;
+    }
+
+    block_header_t *header = header_at(payload - PAYLOAD_OFFSET);
+    block_footer_t *footer = footer_for_safe(header);
+    if (handle_block_fault(header, footer, payload) != BLOCK_FAULT_TRUSTED) {
+        return NULL;
+    }
+    if (unpack_status(header->size_status) != BLOCK_USED) {
+        return NULL;
+    }
+
+    size_t max_payload = SIZE_MASK - PAYLOAD_OFFSET - sizeof(block_footer_t);
+    if (new_size > max_payload) {
+        return NULL;
+    }
+
+    uint32_t old_requested = header->requested_size;
+    uint32_t old_block_size = unpack_size(header->size_status);
+    uint32_t required_block_size =
+        (uint32_t)align_up(PAYLOAD_OFFSET + new_size + sizeof(block_footer_t), ALIGNMENT);
+
+    if (required_block_size <= old_block_size) {
+        // shrinking, min block threshold for split
+        uint32_t leftover = old_block_size - required_block_size;
+        if (leftover >= MIN_BLOCK_SIZE) {
+            block_header_t *remainder_header = header_at((uint8_t *)header + required_block_size);
+            resize_used_block(header, required_block_size, old_requested, (uint32_t)new_size);
+            write_block(remainder_header, leftover, BLOCK_FREE, 0);
+            free_list_insert(remainder_header);
+        } else {
+            resize_used_block(header, old_block_size, old_requested, (uint32_t)new_size);
+        }
+        return ptr;
+    }
+
+    // growing, only if next is free
+    block_header_t *next = next_header_for(header);
+    if (neighbour_is_mergeable_free(next) && free_region_matches_pattern(next)) {
+        uint32_t combined_size = old_block_size + unpack_size(next->size_status);
+        if (combined_size >= required_block_size) {
+            free_list_remove(next);
+            uint32_t leftover = combined_size - required_block_size;
+            if (leftover >= MIN_BLOCK_SIZE) {
+                block_header_t *remainder_header = header_at((uint8_t *)header + required_block_size);
+                resize_used_block(header, required_block_size, old_requested, (uint32_t)new_size);
+                write_block(remainder_header, leftover, BLOCK_FREE, 0);
+                free_list_insert(remainder_header);
+            } else {
+                resize_used_block(header, combined_size, old_requested, (uint32_t)new_size);
+            }
+            return ptr;
+        }
+    }
+
+    // no inplace, must go start a fresh allocation instead, 
+    void *new_ptr = mm_malloc(new_size);
+    if (new_ptr == NULL) {
+        return NULL;
+    }
+    size_t copy_len = (old_requested < new_size) ? old_requested : new_size;
+    memcpy(new_ptr, payload, copy_len);
+    mm_free(ptr);
+    return new_ptr;
+}
