@@ -496,11 +496,8 @@ static enum block_fault_outcome handle_block_fault(block_header_t *header,
             break;
 
         case BLOCK_FAULT_UNRECOVERABLE:
-            make_quarantine(header, footer_for(header));
-            break;
-
         case BLOCK_FAULT_SIZE_MISMATCH:
-            make_quarantine(header, footer);
+            make_quarantine(header, (uint8_t *)footer + sizeof(block_footer_t));
             break;
 
         case BLOCK_FAULT_BOTH_INVALID: {
