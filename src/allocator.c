@@ -690,19 +690,14 @@ void mm_free(void *ptr)
     uint32_t merged_size = unpack_size(header->size_status);
 
     block_header_t *next = next_header_for(header);
-    if (neighbour_is_mergeable_free(next)) {
-        free_list_remove(next);
-        merged_size += unpack_size(next->size_status);
-    }
+    merged_size += absorb_or_quarantine_neighbour(next);
 
     block_footer_t *prev_footer = prev_footer_for(header);
-    if (footer_is_valid(prev_footer)) {
-        block_header_t *prev = prev_header_from_footer(prev_footer);
-        if (neighbour_is_mergeable_free(prev)) {
-            free_list_remove(prev);
-            merged_start = prev;
-            merged_size += unpack_size(prev->size_status);
-        }
+    block_header_t *prev = footer_is_valid(prev_footer) ? prev_header_from_footer(prev_footer) : NULL;
+    uint32_t prev_size = absorb_or_quarantine_neighbour(prev);
+    if (prev_size > 0) {
+        merged_start = prev;
+        merged_size += prev_size;
     }
 
     // pattern painting
