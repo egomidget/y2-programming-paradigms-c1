@@ -6,7 +6,6 @@
 
 #define ALIGNMENT 40u
 
-#define PAYLOAD_OFFSET ALIGNMENT
 #define PAYLOAD_OFFSET sizeof(block_header_t)
 
 static inline size_t align_up(size_t value, size_t alignment)
