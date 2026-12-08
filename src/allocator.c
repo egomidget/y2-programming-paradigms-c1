@@ -82,8 +82,8 @@ typedef struct {
 } block_quarantine_header_t;
 
 typedef struct free_node {
-    struct free_node *next;
-    struct free_node *prev;
+    uint32_t next_offset;
+    uint32_t prev_offset;
 } free_node_t;
 
 // allocator state
