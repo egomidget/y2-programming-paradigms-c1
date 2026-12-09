@@ -13,5 +13,5 @@
 | BLOCK_FAULT_BAD_PAYLOAD    | Header passed, footer passed, payload failed                |
 {@tbl:faults|Fault types and their descriptions}
 
-![Allocator design](allocator-block-design.jpg)
+![Allocator design](allocator-block-design.jpeg)
 {@fig:allocator-design|Heap on init with superblock, head with used and free blocks, heap with used, free, quarantined and separated free blocks, types of block sections}
