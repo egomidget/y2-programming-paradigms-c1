@@ -4,13 +4,11 @@
 **Pointers to offsets.** [@tbl:pointersvoffset] Storing 4B offsets instead of 8B pointers halved the free-list node, halving the minimum block (80 to 40B) and doubling minimum-size allocations per 4KB. Cost: a 4GiB heap cap and a base-address add per list step.
 **Runtime.** [@tbl:runtime] Cost grows with the bytes touched: a 64x larger payload makes alloc/free 4.6x slower, and freeing a 1MB region costs about 1,275x a 1KB one. Writes run at a third to half of read speed, as each write updates the CRC. Integrity is paid for in speed.
 
-| Fault type               | Trials | Rejected | Recovered | Silent (bad) |
-|--------------------------|-------:|---------:|----------:|-------------:|
-| None (control)           |    200 |        0 |       200 |            0 |
-| Header only              |    200 |      200 |         0 |            0 |
-| Footer only              |    200 |        0 |       200 |            0 |
-| Header + footer          |    200 |      200 |         0 |            0 |
-| Payload (within written) |    200 |      200 |         0 |            0 |
+| Fault type                                        | Trials | Rejected | Recovered | Silent (bad) |
+|---------------------------------------------------|-------:|---------:|----------:|-------------:|
+| None (control)                                     |    200 |        0 |       200 |            0 |
+| Header-involved (header, header+footer, payload)   |    600 |      600 |         0 |            0 |
+| Footer only                                        |    200 |        0 |       200 |            0 |
 {@tbl:fault-trail|Fault in block subsections and their rejection, recovery, and if their failed silently}
 
 |                                     | Before (pointers) | After (offsets) |
@@ -38,8 +36,7 @@
 
 | Metric                                   | Value              |
 |-------------------------------------------|-------------------:|
-| mm_malloc+mm_free (16 B payload, tight)   |      ~25.8 µs/op   |
-| mm_malloc+mm_free (1024 B payload, tight) |     ~118.9 µs/op   |
+| mm_malloc+mm_free (16-1024 B payload, tight) | ~25.8-118.9 µs/op |
 | write / read throughput                   |  ~9 MB/s / ~18-27 MB/s |
 | mm_free cost, 1 KB free region created    |         ~44 µs     |
 | mm_free cost, 1 MB free region created    |       ~56.1 ms     |
