@@ -38,6 +38,5 @@
 |-------------------------------------------|-------------------:|
 | mm_malloc+mm_free (16-1024 B payload, tight) | ~25.8-118.9 µs/op |
 | write / read throughput                   |  ~9 MB/s / ~18-27 MB/s |
-| mm_free cost, 1 KB free region created    |         ~44 µs     |
-| mm_free cost, 1 MB free region created    |       ~56.1 ms     |
+| mm_free cost, free region created: 1 KB vs 1 MB | ~44 µs vs ~56.1 ms |
 {@tbl:runtime|Measured cost of core operations}
