@@ -1,5 +1,5 @@
 CC      := gcc
-CFLAGS  := -std=c11 -Wall -Wextra -O2 -I../../additional-files
+CFLAGS  := -std=c11 -Wall -Wextra -O2 -I../..
 ROOT    := $(abspath ../..)
 LDFLAGS := -L$(ROOT) -lallocator -Wl,-rpath,$(ROOT)
 
