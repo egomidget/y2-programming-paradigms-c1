@@ -9,7 +9,7 @@
 | None (control)                                     |    200 |        0 |       200 |            0 |
 | Header-involved (header, header+footer, payload)   |    600 |      600 |         0 |            0 |
 | Footer only                                        |    200 |        0 |       200 |            0 |
-{@tbl:fault-trail|Fault in block subsections and their rejection, recovery, and if their failed silently}
+{@tbl:fault-trail|Fault in block subsections and their rejection, recovery, and if their failed silently.}
 
 |                                     | Before (pointers) | After (offsets) |
 |-------------------------------------|------------------:|----------------:|
@@ -18,7 +18,7 @@
 | `MIN_BLOCK_SIZE`                    |              68 B |            40 B |
 | `MIN_BLOCK_SIZE` (40-aligned)       |              80 B |            40 B |
 | Minimum-size allocations in 4,096 B |                51 |     102 (+100%) |
-{@tbl:pointersvoffset|Free-list node: pointers (before) vs offsets (after); measured smallest block today is 40 B, matching the *after* column.}
+{@tbl:pointersvoffset|Free-list node: pointers (before) vs offsets (after); measured smallest block today is 40 B}
 
 | Requested | Block size | Overhead | Overhead % |
 |----------:|-----------:|---------:|-----------:|
@@ -26,13 +26,13 @@
 |        16 |         80 |       64 |    400.00% |
 |        64 |        120 |       56 |     87.50% |
 |     1,000 |      1,040 |       40 |      4.00% |
-{@tbl:overhead|Request size vs overhead %; block size grows in multiples of 40, so utilisation improves as requests grow.}
+{@tbl:overhead|Request size vs overhead %; block size grows in multiples of 40}
 
 | Free order  | Blocks freed           | Freed blocks merge? | Largest allocation (B) |
 |-------------|------------------------|---------------------|-----------------------:|
 | Ascending/Descending | 5 adjacent, either direction | Yes, one span |            1,168 |
 | Alternating          | Every other block            | No            |              208 |
-{@tbl:coalescing-triggers|Largest obtainable allocation after freeing half of ten 240 B blocks, by free order}
+{@tbl:coalescing-triggers|Largest obtainable allocation after freeing half of ten 240B blocks, by free order}
 
 | Metric                                   | Value              |
 |-------------------------------------------|-------------------:|
