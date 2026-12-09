@@ -20,5 +20,5 @@ A naive realloc mallocs, copies and frees, costing a full copy and leaving a hol
 ## Free-space pattern and coalescing gate
 CRC-32 covers each block's 20 B header, 12 B footer and exact requested payload, but a free block's spare capacity has nothing to checksum against, so a stray write or use-after-free there would go unseen.
 At initialisation, the fill pattern is detected by sampling three heap locations and majority-voting, rather than trusting one read, and recorded in the superblock. Free regions are painted with it, and `free_region_matches_pattern` checks every byte, so any single-byte change is caught.
-The check gates coalescing: before merging the next block, it must pass `neighbour_is_mergeable_free` and the pattern check (Figure 2). A block with valid checksums but altered free space is quarantined instead of merged, catching tampering just before it would vanish inside a larger free block.
+The check gates coalescing: before merging the next block, it must pass `neighbour_is_mergeable_free` and the pattern check. A block with valid checksums but altered free space is quarantined instead of merged, catching tampering just before it would vanish inside a larger free block.
 Cost is linear: freeing repaints the whole region (44 µs at 1 KB, 56.1 ms at 1 MB; [@tbl:runtime]). The vote runs only at initialisation and is not repeated.
