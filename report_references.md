@@ -5,13 +5,3 @@
 [^ostep]: Arpaci-Dusseau, R. H. and Arpaci-Dusseau, A. C. (2023). *Operating Systems: Three Easy Pieces*, version 1.10. Arpaci-Dusseau Books. Ch. 17, "Free-Space Management", pp. 181–[end page].
 [^crc32]: Cyclic redundancy check, Wikipedia, https://en.wikipedia.org/wiki/Cyclic_redundancy_check?googsrc=ai-uk
 [^hexspeak]: Hex Speak, Wikipedia https://en.wikipedia.org/wiki/Hexspeak
-
-| Fault type                 | Meaning                                                     |
-|----------------------------|-------------------------------------------------------------|
-| BLOCK_FAULT_TRUSTED        | Header passed checksum, footer passed checksum, sizes match |
-| BLOCK_FAULT_FOOTER_DAMAGED | Header passed, footer failed, error correction candidate    |
-| BLOCK_FAULT_UNRECOVERABLE  | Header failed, footer passed                                |
-| BLOCK_FAULT_SIZE_MISMATCH  | Header passed, footer passed, but sizes mismatched          |
-| BLOCK_FAULT_BOTH_INVALID   | Header failed, footer failed                                |
-| BLOCK_FAULT_BAD_PAYLOAD    | Header passed, footer passed, payload failed                |
-{@tbl:faults|Fault types and their descriptions}
